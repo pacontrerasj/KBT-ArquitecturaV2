@@ -1,73 +1,25 @@
-# FreshBox SpA — Arquitectura Hibrida Serverless (EP3)
+# CleanMarket Fintech SpA — EFT ARY1102
 
-## Descripcion
-
-Evolucion de FreshBox hacia modelo hibrido: EKS (4 pods CRUD productos) + Serverless (carrito + ordenes). Agrega carrito de compras y procesamiento desacoplado de ordenes.
-
-## Arquitectura EP3 (Hibrida: EKS + Serverless)
-
-| Capa | Componente | Servicio AWS |
-|------|-----------|--------------|
-| Frontend | Sitio estatico | S3 Static Website |
-| API | Fachada unica | API Gateway REST |
-| Contenedores | CRUD Productos (4 pods) | EKS → RDS MySQL |
-| Serverless | Carrito | Lambda Cart → DynamoDB |
-| Serverless | Crear orden | Lambda Create-Order → SQS |
-| Serverless | Procesar orden | Lambda Process-Order → MySQL |
-| Mensajeria | Cola ordenes | SQS + DLQ |
-| BD NoSQL | Carrito temporal | DynamoDB (TTL 24h) |
-| BD Relacional | Productos + ordenes | RDS MySQL Multi-AZ |
+Base de proyecto adaptada desde EP3 (FreshBox) para el caso CleanMarket.
 
 ## Estructura
+- `microserviciosEKSBackend/`: 4 microservicios Node.js (CRUD productos) para EKS.
+- `lambda/`: `procesar-carrito`, `crear-orden` (crea/consulta orden), `procesar-orden` (consumer SQS).
+- `k8s/deployments.yaml`: namespace, deployments, services, ingress por metodo/ruta, HPA.
+- `S3Frontend/`: frontend estatico para S3 (configurable por `js/config.js`).
+- `init.sql`: script MySQL autocontenido e idempotente.
+- `scripts/ecr-push.sh`: build/push a ECR parametrizable.
 
-```
-desarrolloappEP3/
-├── README.md
-├── init.sql                        (schema: productos + ordenes)
-├── microserviciosEKSBackend/
-│   ├── get-products/  (Dockerfile, index.js, package.json)
-│   ├── create-product/
-│   ├── update-product/
-│   └── delete-product/
-├── S3Frontend/                     (HTML/CSS/JS para S3 con carrito + ordenes)
-│   ├── index.html
-│   ├── css/styles.css
-│   └── js/app.js
-├── lambda/
-│   ├── procesar-carrito/           (DynamoDB)
-│   │   ├── index.js
-│   │   └── package.json
-│   ├── crear-orden/                (DynamoDB + SQS)
-│   │   ├── index.js
-│   │   └── package.json
-│   └── procesar-orden/             (SQS → MySQL)
-│       ├── index.js
-│       └── package.json
-├── k8s/
-│   └── deployments.yaml            (4 pods + services + ingress + HPA)
-└── scripts/
-    ├── ecr-push.sh
-    └── guia-docente-ep3.md
-```
+## Cambios EFT aplicados en codigo
+- Branding FreshBox -> CleanMarket.
+- `init.sql` crea BD/tablas (`productos`, `ordenes` con `order_id` unico, `clientes`) y seed de higiene/limpieza.
+- Ordenes: se persisten como `pendiente` al crear y pasan a `procesado` por Lambda SQS (idempotente).
+- Frontend: sesion persistente (`localStorage`), consulta estado de orden con polling, no muestra "procesado" sin confirmacion.
+- Ingress K8s: reglas separadas por metodo para GET/POST/PUT/DELETE sobre `/api/products`.
+- Seguridad base: sin credenciales DB hardcodeadas en app; CORS configurable por env.
 
-## Variables de Entorno
-
-| Variable | Valor |
-|----------|-------|
-| DB_HOST | (RDS endpoint) |
-| DB_USER | alumno |
-| DB_PASS | alumno123 |
-| DB_NAME | freshbox |
-| TABLE_NAME | carrito-freshbox |
-| QUEUE_URL | (SQS URL) |
-
-## Nota
-
-- El desarrollo es **autocontenido**: incluye microservicios EKS, frontend S3, Lambdas, manifiestos K8s y scripts
-- Frontend va en S3 (no en pod EKS)
-- Se agregan 3 Lambdas (carrito + ordenes)
-- DynamoDB, SQS, API Gateway se configuran en consola AWS
-
----
-
-2026 - Disenador: Ignacio A. Pastenet M.
+## Pendiente (infra/CI/CD)
+- Terraform (VPC /22, subredes, IGW/NAT/RT/SG, EKS, ECR, RDS Multi-AZ, DynamoDB, SQS/DLQ, API GW, S3, CloudWatch).
+- GitHub Actions (validate/plan/build/push/deploy/smoke tests).
+- Integracion API Gateway -> ALB/Lambdas y publicacion S3 automatizada.
+- Smoke tests end-to-end y evidencias.

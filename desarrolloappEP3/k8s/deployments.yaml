@@ -251,7 +251,7 @@ metadata:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/group.name: cleanmarket
-    alb.ingress.kubernetes.io/group.order: '10'
+    alb.ingress.kubernetes.io/group.order: '40'
     alb.ingress.kubernetes.io/healthcheck-path: /health
 spec:
   rules:
@@ -275,7 +275,7 @@ metadata:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/group.name: cleanmarket
-    alb.ingress.kubernetes.io/group.order: '20'
+    alb.ingress.kubernetes.io/group.order: '10'
     alb.ingress.kubernetes.io/healthcheck-path: /health
     alb.ingress.kubernetes.io/conditions.create-product: |
       [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["POST"]}}]
@@ -301,7 +301,7 @@ metadata:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/group.name: cleanmarket
-    alb.ingress.kubernetes.io/group.order: '30'
+    alb.ingress.kubernetes.io/group.order: '20'
     alb.ingress.kubernetes.io/healthcheck-path: /health
     alb.ingress.kubernetes.io/conditions.update-product: |
       [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["PUT"]}}]
@@ -327,7 +327,7 @@ metadata:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/target-type: ip
     alb.ingress.kubernetes.io/group.name: cleanmarket
-    alb.ingress.kubernetes.io/group.order: '40'
+    alb.ingress.kubernetes.io/group.order: '30'
     alb.ingress.kubernetes.io/healthcheck-path: /health
     alb.ingress.kubernetes.io/conditions.delete-product: |
       [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["DELETE"]}}]
