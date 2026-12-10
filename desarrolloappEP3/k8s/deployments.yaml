@@ -1,0 +1,364 @@
+# CleanMarket Fintech SpA - Kubernetes (EFT ARY1102)
+# Nota: reemplazar valores <...> mediante pipeline/variables antes de aplicar.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cleanmarket
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cleanmarket-config
+  namespace: cleanmarket
+data:
+  DB_HOST: "<RDS_ENDPOINT>"
+  DB_NAME: "cleanmarket"
+  DB_PORT: "3306"
+  AWS_REGION: "us-east-1"
+  CART_TABLE: "cleanmarket-cart"
+  ORDERS_QUEUE_URL: "<ORDERS_QUEUE_URL>"
+---
+# Secret de ejemplo: NO usar en producción. El pipeline debe crear/actualizar
+# este secret con kubectl usando valores desde GitHub Secrets/Terraform outputs.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: cleanmarket-secret
+  namespace: cleanmarket
+type: Opaque
+stringData:
+  DB_USER: "<DB_USER>"
+  DB_PASS: "<DB_PASS>"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: get-products
+  namespace: cleanmarket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: get-products
+  template:
+    metadata:
+      labels:
+        app: get-products
+    spec:
+      containers:
+      - name: get-products
+        image: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/cleanmarket-get-products:<IMAGE_TAG>
+        ports:
+        - containerPort: 3001
+        env:
+        - { name: PORT, value: "3001" }
+        - { name: DB_HOST, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_HOST } } }
+        - { name: DB_NAME, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_NAME } } }
+        - { name: DB_PORT, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_PORT } } }
+        - { name: DB_USER, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_USER } } }
+        - { name: DB_PASS, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_PASS } } }
+        readinessProbe:
+          httpGet: { path: /health, port: 3001 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: { path: /health, port: 3001 }
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        resources:
+          requests: { cpu: 100m, memory: 128Mi }
+          limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: get-products
+  namespace: cleanmarket
+spec:
+  selector:
+    app: get-products
+  ports:
+  - port: 3001
+    targetPort: 3001
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: create-product
+  namespace: cleanmarket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: create-product
+  template:
+    metadata:
+      labels:
+        app: create-product
+    spec:
+      containers:
+      - name: create-product
+        image: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/cleanmarket-create-product:<IMAGE_TAG>
+        ports:
+        - containerPort: 3002
+        env:
+        - { name: PORT, value: "3002" }
+        - { name: DB_HOST, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_HOST } } }
+        - { name: DB_NAME, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_NAME } } }
+        - { name: DB_PORT, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_PORT } } }
+        - { name: DB_USER, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_USER } } }
+        - { name: DB_PASS, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_PASS } } }
+        readinessProbe:
+          httpGet: { path: /health, port: 3002 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: { path: /health, port: 3002 }
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        resources:
+          requests: { cpu: 100m, memory: 128Mi }
+          limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: create-product
+  namespace: cleanmarket
+spec:
+  selector:
+    app: create-product
+  ports:
+  - port: 3002
+    targetPort: 3002
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: update-product
+  namespace: cleanmarket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: update-product
+  template:
+    metadata:
+      labels:
+        app: update-product
+    spec:
+      containers:
+      - name: update-product
+        image: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/cleanmarket-update-product:<IMAGE_TAG>
+        ports:
+        - containerPort: 3003
+        env:
+        - { name: PORT, value: "3003" }
+        - { name: DB_HOST, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_HOST } } }
+        - { name: DB_NAME, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_NAME } } }
+        - { name: DB_PORT, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_PORT } } }
+        - { name: DB_USER, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_USER } } }
+        - { name: DB_PASS, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_PASS } } }
+        readinessProbe:
+          httpGet: { path: /health, port: 3003 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: { path: /health, port: 3003 }
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        resources:
+          requests: { cpu: 100m, memory: 128Mi }
+          limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: update-product
+  namespace: cleanmarket
+spec:
+  selector:
+    app: update-product
+  ports:
+  - port: 3003
+    targetPort: 3003
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: delete-product
+  namespace: cleanmarket
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: delete-product
+  template:
+    metadata:
+      labels:
+        app: delete-product
+    spec:
+      containers:
+      - name: delete-product
+        image: <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/cleanmarket-delete-product:<IMAGE_TAG>
+        ports:
+        - containerPort: 3004
+        env:
+        - { name: PORT, value: "3004" }
+        - { name: DB_HOST, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_HOST } } }
+        - { name: DB_NAME, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_NAME } } }
+        - { name: DB_PORT, valueFrom: { configMapKeyRef: { name: cleanmarket-config, key: DB_PORT } } }
+        - { name: DB_USER, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_USER } } }
+        - { name: DB_PASS, valueFrom: { secretKeyRef: { name: cleanmarket-secret, key: DB_PASS } } }
+        readinessProbe:
+          httpGet: { path: /health, port: 3004 }
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        livenessProbe:
+          httpGet: { path: /health, port: 3004 }
+          initialDelaySeconds: 15
+          periodSeconds: 20
+        resources:
+          requests: { cpu: 100m, memory: 128Mi }
+          limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: delete-product
+  namespace: cleanmarket
+spec:
+  selector:
+    app: delete-product
+  ports:
+  - port: 3004
+    targetPort: 3004
+  type: ClusterIP
+---
+# Ingress con enrutamiento por metodo/ruta (AWS Load Balancer Controller).
+# Se usa un IngressGroup compartido para que todas las reglas queden en un mismo ALB.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cleanmarket-get-products
+  namespace: cleanmarket
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/group.name: cleanmarket
+    alb.ingress.kubernetes.io/group.order: '40'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /api/products
+        pathType: Prefix
+        backend:
+          service:
+            name: get-products
+            port:
+              number: 3001
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cleanmarket-create-product
+  namespace: cleanmarket
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/group.name: cleanmarket
+    alb.ingress.kubernetes.io/group.order: '10'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/conditions.create-product: |
+      [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["POST"]}}]
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /api/products
+        pathType: Exact
+        backend:
+          service:
+            name: create-product
+            port:
+              number: 3002
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cleanmarket-update-product
+  namespace: cleanmarket
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/group.name: cleanmarket
+    alb.ingress.kubernetes.io/group.order: '20'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/conditions.update-product: |
+      [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["PUT"]}}]
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /api/products
+        pathType: Prefix
+        backend:
+          service:
+            name: update-product
+            port:
+              number: 3003
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cleanmarket-delete-product
+  namespace: cleanmarket
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/group.name: cleanmarket
+    alb.ingress.kubernetes.io/group.order: '30'
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+    alb.ingress.kubernetes.io/conditions.delete-product: |
+      [{"field":"http-request-method","httpRequestMethodConfig":{"Values":["DELETE"]}}]
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /api/products
+        pathType: Prefix
+        backend:
+          service:
+            name: delete-product
+            port:
+              number: 3004
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: get-products-hpa
+  namespace: cleanmarket
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: get-products
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70
