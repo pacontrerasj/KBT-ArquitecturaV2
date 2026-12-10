@@ -1,0 +1,28 @@
+/* CleanMarket Fintech SpA - Estilos EFT */
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI',sans-serif; background:#f4f8fb; color:#1f2937; line-height:1.6; }
+header { background:#0f4c81; color:white; padding:20px; text-align:center; }
+header h1 { font-size:2em; }
+main { max-width:1200px; margin:20px auto; padding:0 20px; }
+section { background:white; border-radius:8px; padding:20px; margin-bottom:20px; box-shadow:0 2px 4px rgba(0,0,0,0.08); }
+h2 { color:#0f4c81; margin-bottom:15px; border-bottom:2px solid #3b82c4; padding-bottom:8px; }
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+th,td { padding:10px; text-align:left; border-bottom:1px solid #ddd; vertical-align:top; }
+th { background:#3b82c4; color:white; }
+button { padding:8px 16px; border:none; border-radius:4px; cursor:pointer; margin:2px; }
+#btn-cargar { background:#3b82c4; color:white; }
+#btn-guardar { background:#0f4c81; color:white; }
+.btn-editar { background:#f39c12; color:white; }
+.btn-eliminar { background:#d9534f; color:white; }
+.btn-carrito { background:#2a9d8f; color:white; }
+.btn-orden { background:#e67e22; color:white; font-size:1em; padding:10px 20px; }
+.form-group { margin-bottom:12px; }
+.form-group label { display:block; margin-bottom:4px; font-weight:600; }
+.form-group input,.form-group textarea { width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:4px; }
+.form-actions { margin-top:15px; }
+#mensaje { margin-top:10px; padding:8px; border-radius:4px; min-height:20px; }
+.mensaje-exito { background:#d4edda; color:#155724; }
+.mensaje-error { background:#f8d7da; color:#721c24; }
+.mensaje-info { background:#e7f3ff; color:#0f4c81; }
+#orden-estado { padding:10px; background:#f8fafc; border:1px solid #dbe4ee; border-radius:4px; }
+footer { text-align:center; padding:15px; background:#0f4c81; color:white; margin-top:30px; }

@@ -1,0 +1,12 @@
+{
+  "name": "cleanmarket-crear-orden",
+  "version": "1.0.0",
+  "description": "Lambda crear/consultar orden CleanMarket (DynamoDB + SQS + MySQL)",
+  "main": "index.js",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.400.0",
+    "@aws-sdk/lib-dynamodb": "^3.400.0",
+    "@aws-sdk/client-sqs": "^3.400.0",
+    "mysql2": "^3.6.0"
+  }
+}
